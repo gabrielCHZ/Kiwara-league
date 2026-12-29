@@ -30,8 +30,6 @@ body{font-family:Inter,'Segoe UI',system-ui,sans-serif;background:#0a1020;color:
 .mv-pill{background:#1a2644;border:1px solid #2b3f6e;color:#e8eefc;padding:4px 9px;border-radius:999px;font-size:11px;cursor:pointer;margin:0}
 .mv-pill:hover{background:#2563eb;border-color:#67e8f9}
 .mv-pill.sel{background:#0e7490;border-color:#22d3ee;color:#fff;font-weight:bold}
-.tgen-mon{border:1px solid #24345c;border-radius:10px;padding:10px;margin-bottom:10px;background:#0d1630}
-.tgen-mon.on{border-color:#22d3ee;box-shadow:0 0 0 1px #22d3ee inset}
 @media(max-width:980px){.tgen-wrap{grid-template-columns:1fr}}
 @media(max-width:760px){body{flex-direction:column}nav{width:100%;height:auto;position:static;display:flex;overflow-x:auto;gap:4px}nav h1{display:none}nav a{white-space:nowrap}main{padding:12px}.tgen-stats{grid-template-columns:repeat(3,1fr)}}@media print{nav,button{display:none}body{background:#fff;color:#000}.tc{break-inside:avoid}}
 </style></head><body>
@@ -95,7 +93,7 @@ const R=(k,i,p,v)=>{tm(S.tr[k])[i][p]=v;save()};
 let pvT;const pv=k=>{clearTimeout(pvT);pvT=setTimeout(async()=>{const c=await draw(k),o=$('#pc');if(o){o.replaceWith(c);c.id='pc'}},150)};
 const mig=()=>{S.ex=S.ex||[];S.sp=S.sp||[];S.it=S.it||[];S.qtr=S.qtr||[];S.pbsPk=S.pbsPk||{};Object.keys(S.tr).forEach(k=>{const t=S.tr[k];if(!t.T){const d=mk(k);t.T=d.T;t.T[0].team=t.team||[];delete t.team;Object.assign(t,{a:0,tpl:d.tpl,cc:'',z:1,ox:0,oy:0,num:d.num,rw:''})}})};
 const snap=async()=>{(await db).transaction('k','readwrite').objectStore('k').put(JSON.parse(JSON.stringify(S)),'snap');alert('Sauvegarde manuelle effectuée.')};
-const rest=async()=>{(await db).transaction('k','readwrite').objectStore('k').get('snap').onsuccess=e=>{if(!e.target.result)return alert('Aucune sauvegarde manuelle.');if(confirm('Restaurer la dernière sauvegarde manuelle ?')){S=e.target.result;mig();save();render('home')}}};
+const rest=async()=>{(await db).transaction('k').objectStore('k').get('snap').onsuccess=e=>{if(!e.target.result)return alert('Aucune sauvegarde manuelle.');if(confirm('Restaurer la dernière sauvegarde manuelle ?')){S=e.target.result;mig();save();render('home')}}};
 const addBoss=()=>{const k='x'+Date.now();S.tr[k]=mk(k);S.tr[k].name='Nouveau boss';S.ex.push(k);save();edit(k)};
 const dup=k=>{const n='x'+Date.now();S.tr[n]=JSON.parse(JSON.stringify(S.tr[k]));S.tr[n].name+=' (copie)';S.ex.push(n);save();edit(n)};
 const del=k=>{if(confirm('Supprimer ce boss ?')){S.ex=S.ex.filter(x=>x!=k);delete S.tr[k];save();X()}};
@@ -329,16 +327,48 @@ function cmpPage(m){m.innerHTML=`<h2>Compilateur de ZIP</h2><p>Envoie tous tes Z
 // =============================================================================
 const TG_NATURES=[['','Auto'],['HARDY','Hardi (Neutre)'],['LONELY','Solo (+Atq -Déf)'],['BRAVE','Brave (+Atq -Vit)'],['ADAMANT','Rigide (+Atq -AtqSp)'],['NAUGHTY','Mauvais (+Atq -DéfSp)'],['BOLD','Assuré (+Déf -Atq)'],['DOCILE','Docile (Neutre)'],['RELAXED','Relax (+Déf -Vit)'],['IMPISH','Malin (+Déf -AtqSp)'],['LAX','Lâche (+Déf -DéfSp)'],['TIMID','Timide (+Vit -Atq)'],['HASTY','Pressé (+Vit -Déf)'],['SERIOUS','Sérieux (Neutre)'],['JOLLY','Jovial (+Vit -AtqSp)'],['NAIVE','Naïf (+Vit -DéfSp)'],['MODEST','Modeste (+AtqSp -Atq)'],['MILD','Doux (+AtqSp -Déf)'],['QUIET','Discret (+AtqSp -Vit)'],['BASHFUL','Pudique (Neutre)'],['RASH','Foufou (+AtqSp -DéfSp)'],['CALM','Calme (+DéfSp -Atq)'],['GENTLE','Gentil (+DéfSp -Déf)'],['SASSY','Malpoli (+DéfSp -Vit)'],['CAREFUL','Prudent (+DéfSp -AtqSp)'],['QUIRKY','Bizarre (Neutre)']];
 const TG_BALLS=['','POKEBALL','GREATBALL','ULTRABALL','MASTERBALL','PREMIERBALL','LUXURYBALL','DUSKBALL','QUICKBALL','TIMERBALL','REPEATBALL','NETBALL','NESTBALL','DIVEBALL','HEALBALL','CHERISHBALL','FASTBALL','LEVELBALL','LUREBALL','HEAVYBALL','LOVEBALL','FRIENDBALL','MOONBALL','BEASTBALL'];
-const TG_CLASSES=['YOUNGSTER','LASS','CAMPER','PICNICKER','BUGCATCHER','HIKER','SWIMMER_M','SWIMMER_F','FISHERMAN','COOLTRAINER_M','COOLTRAINER_F','PSYCHIC_M','PSYCHIC_F','BLACKBELT','SCIENTIST','RIVAL1','LEADER_Brock','ELITEFOUR_Lorelei','CHAMPION','TEAMROCKET_M','TEAMROCKET_F'];
+const TG_CLASSES=[
+  ['YOUNGSTER','Gamin — IA faible (~20)'],
+  ['LASS','Fillette — IA faible (~20)'],
+  ['CAMPER','Campeur — IA faible (~20)'],
+  ['PICNICKER','Pique-nique — IA faible (~20)'],
+  ['BUGCATCHER','Scout — IA faible (~20)'],
+  ['HIKER','Montagnard — IA faible/moyenne (~32)'],
+  ['SWIMMER_M','Nageur — IA moyenne (~32)'],
+  ['SWIMMER_F','Nageuse — IA moyenne (~32)'],
+  ['FISHERMAN','Pêcheur — IA moyenne (~32)'],
+  ['TEAMROCKET_M','Sbire (H) — IA moyenne (~32)'],
+  ['TEAMROCKET_F','Sbire (F) — IA moyenne (~32)'],
+  ['BLACKBELT','Karatéka — IA moyenne+ (~48)'],
+  ['SCIENTIST','Scientifique — IA moyenne+ (~48)'],
+  ['PSYCHIC_M','Kinésiste (H) — IA bonne (~60)'],
+  ['PSYCHIC_F','Kinésiste (F) — IA bonne (~60)'],
+  ['RIVAL1','Rival — IA bonne (~60)'],
+  ['COOLTRAINER_M','Topdresseur (H) — IA élevée (~100)'],
+  ['COOLTRAINER_F','Topdresseur (F) — IA élevée (~100)'],
+  ['LEADER_Brock','Champion d’Arène — IA élevée (~100)'],
+  ['ELITEFOUR_Lorelei','Conseil 4 — IA très élevée (~100)'],
+  ['CHAMPION','Maître de la Ligue — IA max (~100)']
+];
 const TG_STATS=['PV','Atq','Déf','Vit','AtqSp','DéfSp'];
 const TG_CACHE={};
 let TG_I=0,TG_MI=0,TG_ALLMV=false;
 
-const tgNewMon=(o={})=>({k:'p',id:25,sp:'PIKACHU',n:'pikachu',lv:15,nick:'',form:'',gn:'',sh:false,ssh:false,item:'',ab:'',abi:'',na:'',mvs:[],iv:['','','','','',''],ev:['','','','','',''],hap:'',ball:'',...o});
-const tgNewTr=()=>({id:'qt'+Date.now()+Math.random().toString(36).slice(2,5),cls:'YOUNGSTER',name:'Joey',ver:'',items:'',lose:'Bien joué !',team:[tgNewMon()]});
+const tgNewMon=(o={})=>({k:'p',id:25,sp:'PIKACHU',n:'PIKACHU',lv:15,nick:'',form:'',gn:'',sh:false,ssh:false,item:'',ab:'',abi:'',na:'',mvs:[],iv:['','','','','',''],ev:['','','','','',''],hap:'',ball:'',...o});
+const tgNewTr=()=>({id:'qt'+Date.now()+Math.random().toString(36).slice(2,5),cls:'YOUNGSTER',name:'Joey',ver:'',items:'',lose:'Bien joué !',img:'',team:[tgNewMon()]});
 const tgCur=()=>{if(!S.qtr.length)S.qtr.push(tgNewTr());TG_I=Math.max(0,Math.min(TG_I,S.qtr.length-1));return S.qtr[TG_I]};
-const tgSpId=(m)=>{if(m.k=='f'){const f=S.fk.find(x=>x.id==m.id);return f?ID(String(f.iid||'').replace(/_\d+$/,'')||f.name):ID(m.sp)}if(m.n=='nidoran f')return'NIDORANfE';if(m.n=='nidoran m')return'NIDORANmA';return ID(m.sp||m.n)};
+const tgSpId=(m)=>{if(m.k=='f'){const f=S.fk.find(x=>x.id==m.id);return f?ID(String(f.iid||'').replace(/_\d+$/,'')||f.name):ID(m.sp)}if(String(m.n||'').toLowerCase()=='nidoran f')return'NIDORANfE';if(String(m.n||'').toLowerCase()=='nidoran m')return'NIDORANmA';return ID(m.sp||m.n)};
 const tgMonImg=(m)=>{if(m.k=='f'){const f=S.fk.find(x=>x.id==m.id);return f?(m.sh&&f.simg?f.simg:f.img):''}return m.id?SP(m.id,m.sh):''};
+
+async function tgLoadImg(f){
+  if(!f)return;
+  const t=tgCur();
+  t.img=await rd(f);
+  const autoCls=CID(f.name.replace(/\.\w+$/,''));
+  if(autoCls)t.cls=autoCls;
+  save();
+  tgen($('#main'));
+}
 
 async function tgFetch(m){
   const sp=tgSpId(m);
@@ -423,21 +453,74 @@ async function tgImpPbs(f){
   }catch(e){alert('Lecture impossible : '+e.message)}
 }
 
-function tgPickMon(idx){
-  M(`<h2>Choisir un Pokémon (Officiel ou Fakémon)</h2>
-  <div class="row" style="flex-wrap:wrap"><input id="tg_csp" placeholder="Ou tape un ID interne custom (ex. MONFAKEMON)…" style="flex:1"><button onclick="tgSetCustom(${idx})">Utiliser cet ID</button></div>
-  <div id="tg_l"></div><button class="s" onclick="X()">Annuler</button>`);
-  lst($('#tg_l'),r=>{
-    const t=tgCur(),m=t.team[idx];
-    if(r.k=='f'){const f=S.fk.find(x=>x.id==r.id);Object.assign(m,{k:'f',id:r.id,sp:ID(f?f.iid||f.name:'FAKEMON'),n:f?f.name:'?',mvs:[],ab:''})}
-    else{Object.assign(m,{k:'p',id:r.id,sp:ID(r.n),n:r.n,mvs:[],ab:''})}
-    save();X();
-  },false);
+function tgPickMon(idx,isNew=false,tab='p'){
+  const showTab=(t)=>{
+    const isFk=t==='f';
+    M(`<div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-bottom:10px">
+      <h2 style="margin:0">${isNew?'Ajouter un Pokémon':'Choisir un Pokémon'}</h2>
+      <div class="row">
+        <button class="${isFk?'s':''}" id="tg_tab_p">Officiels</button>
+        <button class="${isFk?'':'s'}" id="tg_tab_f">Fakémon (${S.fk.length})</button>
+      </div>
+    </div>
+    <div id="tg_l"></div>
+    <div class="row" style="margin-top:10px;justify-content:flex-end">
+      <button class="s" onclick="X()">Annuler</button>
+    </div>`);
+
+    $('#tg_tab_p').onclick=()=>showTab('p');
+    $('#tg_tab_f').onclick=()=>showTab('f');
+
+    const box=$('#tg_l');
+    box.innerHTML=`<div class="row" style="flex-wrap:wrap;margin-bottom:8px">
+      <input placeholder="Rechercher par nom…" id="tg_q" style="flex:1;min-width:180px">
+      <select id="tg_t"><option value="">Tous les types</option>${Object.entries(TY).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select>
+      ${isFk?'':`<select id="tg_gn"><option value="">Toutes générations</option>${GN.map((g,i)=>`<option value="${i}">${g[0]}</option>`).join('')}</select>`}
+    </div>
+    <div class="g" id="tg_g" style="max-height:58vh;overflow:auto;padding-right:4px"></div>`;
+
+    const g=box.querySelector('#tg_g');
+    const q=box.querySelector('#tg_q');
+    const tySel=box.querySelector('#tg_t');
+    const gn=box.querySelector('#tg_gn');
+    let items=[];
+
+    const rf=async()=>{
+      const n=q.value.toLowerCase(),ty=tySel.value;
+      if(isFk){
+        items=S.fk.filter(f=>f.name.toLowerCase().includes(n)&&(!ty||f.types.includes(ty))).map(f=>({k:'f',id:f.id,n:f.name.toUpperCase(),raw:f.name,s:f.img}));
+      }else{
+        let set=null;
+        if(ty){
+          if(!TS[ty]){try{TS[ty]=new Set((await(await fetch('https://pokeapi.co/api/v2/type/'+ty)).json()).pokemon.map(p=>+p.pokemon.url.split('/').at(-2)))}catch(e){TS[ty]=new Set()}}
+          set=TS[ty];
+        }
+        items=P.filter(p=>p.n.includes(n)&&(!set||set.has(p.id))&&(!gn.value||gen(p.id)==gn.value)).slice(0,400).map(p=>({k:'p',id:p.id,n:p.n.toUpperCase(),raw:p.n,s:SP(p.id)}));
+      }
+      g.innerHTML=items.map((o,i)=>`<div class="pk" data-i="${i}"><img loading="lazy" src="${o.s}"><br><b>${esc(o.n)}</b></div>`).join('')||'<p>Aucun résultat.</p>';
+    };
+
+    g.onclick=e=>{
+      const d=e.target.closest('.pk');
+      if(!d)return;
+      const o=items[d.dataset.i],tr=tgCur(),monObj=isNew?tgNewMon():tr.team[idx];
+      if(o.k==='f'){
+        const f=S.fk.find(x=>x.id==o.id);
+        Object.assign(monObj,{k:'f',id:o.id,sp:ID(f?(f.iid||f.name):o.raw),n:(f?f.name:o.raw).toUpperCase(),mvs:[],ab:''});
+      }else{
+        Object.assign(monObj,{k:'p',id:o.id,sp:ID(o.raw),n:o.raw.toUpperCase(),mvs:[],ab:''});
+      }
+      if(isNew){tr.team.push(monObj);TG_MI=tr.team.length-1}
+      save();X();
+    };
+
+    q.oninput=tySel.onchange=rf;
+    if(gn)gn.onchange=rf;
+    rf();
+  };
+  showTab(tab);
 }
-function tgSetCustom(idx){
-  const v=ID($('#tg_csp').value);if(!v)return alert('Entre un ID interne.');
-  const t=tgCur(),m=t.team[idx];Object.assign(m,{k:'c',id:0,sp:v,n:v.toLowerCase(),mvs:[],ab:''});save();X();
-}
+
 function tgTogMv(mi,mvId){
   const m=tgCur().team[mi];m.mvs=m.mvs||[];
   const p=m.mvs.indexOf(mvId);
@@ -547,12 +630,20 @@ function tgen(m){
           <label>Objets du dresseur<input placeholder="Ex. POTION,FULLRESTORE" value="${esc(t.items)}" oninput="tgCur().items=this.value;tgUpdOut()"></label>
         </div>
         <label style="display:block;margin-top:8px;font-size:12px;color:#9fb4e0">Texte de défaite (LoseText)<input style="width:100%;margin-top:3px" value="${esc(t.lose)}" oninput="tgCur().lose=this.value;tgUpdOut()"></label>
-        <datalist id="tg_cl">${TG_CLASSES.map(c=>`<option value="${c}">`).join('')}</datalist>
+        <div class="row" style="flex-wrap:wrap;margin-top:8px;align-items:center">
+          ${t.img?`<img src="${t.img}" class="px" style="width:64px;height:64px;object-fit:contain;border-radius:8px;border:1px solid #24345c">`:''}
+          <label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#9fb4e0;flex:1">
+            Image du dresseur (le nom du fichier remplit automatiquement la Classe)
+            <input type="file" accept="image/*" onchange="tgLoadImg(this.files[0])">
+          </label>
+          ${t.img?`<button class="s" onclick="tgCur().img='';save();tgen($('#main'))">Retirer</button>`:''}
+        </div>
+        <datalist id="tg_cl">${TG_CLASSES.map(([c,info])=>`<option value="${c}">${c} (${info})</option>`).join('')}</datalist>
       </div>
       <div class="tgen-box">
         <div class="row" style="justify-content:space-between;flex-wrap:wrap">
           <h3 style="margin:0;border:0">2. Équipe (${t.team.length}/6)</h3>
-          ${t.team.length<6?`<button onclick="tgCur().team.push(tgNewMon());TG_MI=tgCur().team.length-1;save();tgen($('#main'))">+ Ajouter un Pokémon</button>`:''}
+          ${t.team.length<6?`<button onclick="tgPickMon(-1,true)">+ Ajouter un Pokémon</button>`:''}
         </div>
         <div class="row" style="flex-wrap:wrap;margin:8px 0">
           ${t.team.map((pk,i)=>{const u=tgMonImg(pk);return`<button class="${i==TG_MI?'':'s'}" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px" onclick="TG_MI=${i};tgen($('#main'))">${u?`<img src="${u}" style="width:24px;height:24px;object-fit:contain">`:''}${esc(tgSpId(pk))} N.${pk.lv||5}${pk.sh?' ✨':''}</button>`}).join('')}
