@@ -19,7 +19,21 @@ button{background:#e63946;border:0;cursor:pointer;margin:2px}button.s{background
 canvas{width:100%;border-radius:10px}.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .px{width:auto;max-width:100%;image-rendering:pixelated;border-radius:0;background:repeating-conic-gradient(#2a2e3f 0 25%,#1c1f2b 0 50%) 0 0/16px 16px}body{font-family:'Trebuchet MS',system-ui,sans-serif;background:radial-gradient(circle at 20% 0,#1f2540,#12141c 60%)}nav{background:linear-gradient(#e63946 0 62px,#1c1f2b 62px);border-right:3px solid #ffcb05;overflow-y:auto}nav h1{color:#fff;text-shadow:0 2px #0006;margin:0 0 22px;line-height:1.15}nav a{transition:.15s}nav a:hover{transform:translateX(3px)}nav a.on{box-shadow:0 0 0 2px #ffcb05 inset}.gh{display:block;color:#ffcb05;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 4px 4px}main{animation:fi .25s ease}@keyframes fi{from{opacity:0;transform:translateY(6px)}}button{transition:.15s;border-radius:999px}button:hover{transform:translateY(-1px);box-shadow:0 3px 8px #0006}h2{color:#fff;border-left:6px solid #e63946;padding-left:10px}.chip{padding:3px 10px;border-radius:999px;background:#2a2e3f;font-size:12px}.chip.ok{background:#2e9d4f}.bgl .px{background:#fff}.bgd .px{background:#0b0b10}
 body{font-family:Inter,'Segoe UI',system-ui,sans-serif;background:#0a1020;color:#e8eefc}nav{background:#0d1630;border-right:1px solid #1c2a4d}nav h1{color:#fff;font-size:15px;letter-spacing:.3px}nav a:hover{background:#15234a}nav a.on{background:#16284f;box-shadow:3px 0 0 #22d3ee inset}.gh{color:#67e8f9}main{color:#e8eefc}h2{border-left:4px solid #22d3ee;color:#fff}h3{color:#67e8f9;border-bottom:1px solid #1c2a4d}button{background:#1d4ed8;box-shadow:0 1px 2px #0005}button.s{background:#222c44}button:hover{filter:none;background:#2563eb}button.s:hover{background:#2c3a5c}input,select,textarea{background:#111b33;border-color:#24345c;color:#fff}.tc,.pk,.mb{border-color:#1c2a4d}.tc{border:1px solid #24345c;border-radius:14px;box-shadow:0 4px 14px #0006}.pk,.mb{background:#101a35;border-radius:12px}.chip{background:#1a2644}.chip.ok{background:#0e7490}
-@media(max-width:760px){body{flex-direction:column}nav{width:100%;height:auto;position:static;display:flex;overflow-x:auto;gap:4px}nav h1{display:none}nav a{white-space:nowrap}main{padding:12px}}@media print{nav,button{display:none}body{background:#fff;color:#000}.tc{break-inside:avoid}}
+.tgen-wrap{display:grid;grid-template-columns:1.25fr .85fr;gap:16px;align-items:start}
+.tgen-box{background:#101a35;border:1px solid #1c2a4d;border-radius:12px;padding:14px;margin-bottom:12px}
+.tgen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.tgen-grid label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#9fb4e0}
+.tgen-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:4px}
+.tgen-stats label{display:flex;flex-direction:column;gap:2px;font-size:11px;text-align:center;color:#9fb4e0}
+.tgen-stats input{width:100%;text-align:center;padding:5px 2px}
+.mv-list{display:flex;flex-wrap:wrap;gap:5px;max-height:150px;overflow:auto;padding:6px;background:#0a1020;border:1px solid #1c2a4d;border-radius:8px;margin-top:6px}
+.mv-pill{background:#1a2644;border:1px solid #2b3f6e;color:#e8eefc;padding:4px 9px;border-radius:999px;font-size:11px;cursor:pointer;margin:0}
+.mv-pill:hover{background:#2563eb;border-color:#67e8f9}
+.mv-pill.sel{background:#0e7490;border-color:#22d3ee;color:#fff;font-weight:bold}
+.tgen-mon{border:1px solid #24345c;border-radius:10px;padding:10px;margin-bottom:10px;background:#0d1630}
+.tgen-mon.on{border-color:#22d3ee;box-shadow:0 0 0 1px #22d3ee inset}
+@media(max-width:980px){.tgen-wrap{grid-template-columns:1fr}}
+@media(max-width:760px){body{flex-direction:column}nav{width:100%;height:auto;position:static;display:flex;overflow-x:auto;gap:4px}nav h1{display:none}nav a{white-space:nowrap}main{padding:12px}.tgen-stats{grid-template-columns:repeat(3,1fr)}}@media print{nav,button{display:none}body{background:#fff;color:#000}.tc{break-inside:avoid}}
 </style></head><body>
 <nav id="nav"></nav><main id="main"></main><div id="modal"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -39,13 +53,13 @@ const rd=f=>new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.re
 const ld=s=>new Promise(r=>{if(!s)return r(null);const i=new Image;i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>{if(s.includes('black-white')&&!i.f){i.f=1;i.src=s.replace('versions/generation-v/black-white/','')}else r(null)};i.src=s});
 const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()};
 const mk=k=>({name:'',title:TT[k[0]=='c'?0:k[0]=='e'?1:k[0]=='m'?2:3],spec:'',bio:'',img:'',a:0,T:['Première rencontre','Revanche','Post-game'].map(n=>({n,team:[]})),badge:{name:'',img:''},tpl:k[0]=='m'?2:k[0]=='e'||k[0]=='x'?1:0,cc:'',z:1,ox:0,oy:0,num:k[0]=='c'?+k[1]:0,rw:''});
-const ks=()=>[...KEYS,...S.ex],tm=t=>t.T[t.a].team;const initS=()=>{const tr={};KEYS.forEach(k=>tr[k]=mk(k));return{fk:[],ex:[],tr}};
+const ks=()=>[...KEYS,...S.ex],tm=t=>t.T[t.a].team;const initS=()=>{const tr={};KEYS.forEach(k=>tr[k]=mk(k));return{fk:[],ex:[],tr,qtr:[],pbsPk:{}}};
 const info=r=>{const f=r.k=='f'&&S.fk.find(a=>a.id==r.id),mg=r.fmega&&S.fk.find(a=>a.id==r.fmega);return{n:r.k=='f'?(f?f.name:'?'):r.n,s:r.cimg||(mg&&mg.img)||(r.k=='f'?(f?(r.sh&&f.simg?f.simg:f.img):''):SP(r.form||r.id,r.sh))}};const im=r=>`<img src="${info(r).s}">`;
 const M=h=>$('#modal').innerHTML=`<div class="mb">${h}</div>`,X=()=>{$('#modal').innerHTML='';render(cur)};
 
-const NAV=[['-','Pokémon'],['home','🏠 Accueil'],['dex','📚 Bibliothèque Pokémon'],['fk','✨ Fakémon'],['-','Atelier'],['spr','🖼 Générateur de sprites'],['ani',"🎬 Éditeur d'animations"],['cry','🔊 Générateur de cris'],['btl','⚔️ Simulateur de combat'],['items',"🧰 Gestionnaire d'objets"],['-','Dresseurs'],['champ',"🏅 Champions d'Arène"],['conseil','🔥 Conseil 4'],['maitre','👑 Maître'],['badge','🎖 Badges'],['cards','🃏 Cartes'],['-','Export'],['ess','📤 Export Essentials'],['cmp','🧩 Compilateur de ZIP'],['-','Système'],['lib','🗂 Bibliothèque de créations'],['tut','📘 Tutoriels'],['set','⚙️ Paramètres']];
+const NAV=[['-','Pokémon'],['home','🏠 Accueil'],['dex','📚 Bibliothèque Pokémon'],['fk','✨ Fakémon'],['-','Atelier'],['spr','🖼 Générateur de sprites'],['ani',"🎬 Éditeur d'animations"],['cry','🔊 Générateur de cris'],['btl','⚔️ Simulateur de combat'],['items',"🧰 Gestionnaire d'objets"],['-','Dresseurs'],['tgen','⚡ Créateur de dresseur PBS'],['champ',"🏅 Champions d'Arène"],['conseil','🔥 Conseil 4'],['maitre','👑 Maître'],['badge','🎖 Badges'],['cards','🃏 Cartes'],['-','Export'],['ess','📤 Export Essentials'],['cmp','🧩 Compilateur de ZIP'],['-','Système'],['lib','🗂 Bibliothèque de créations'],['tut','📘 Tutoriels'],['set','⚙️ Paramètres']];
 function render(v){cur=v;$('#nav').innerHTML='<h1>Pokémon League Creator</h1>'+NAV.map(([k,l])=>k=='-'?`<small class="gh">${l}</small>`:`<a class="${k==v?'on':''}" onclick="render('${k}')">${l}</a>`).join('');
-const m=$('#main');clearInterval(window._pt);if(['spr','ani','cry'].includes(v)){spr(m,v);return}if(v=='lib'){lib(m);return}if(v=='ess'){ess(m);return}if(v=='cmp'){cmpPage(m);return}if(v=='items'){itm(m);return}if(v=='btl'){btl(m);return}if(v=='tut'){m.innerHTML=tutoH();return}if(v=='set'){m.innerHTML=setH();return}
+const m=$('#main');clearInterval(window._pt);if(['spr','ani','cry'].includes(v)){spr(m,v);return}if(v=='tgen'){tgen(m);return}if(v=='lib'){lib(m);return}if(v=='ess'){ess(m);return}if(v=='cmp'){cmpPage(m);return}if(v=='items'){itm(m);return}if(v=='btl'){btl(m);return}if(v=='tut'){m.innerHTML=tutoH();return}if(v=='set'){m.innerHTML=setH();return}
 if(v=='home')m.innerHTML=`<h2>Ma Ligue Pokémon</h2><p>${S.fk.length} Fakémon · ${ks().filter(k=>S.tr[k].name).length} dresseurs créés · ${P.length} Pokémon officiels chargés</p>
 <button onclick="expJ()">💾 Exporter le projet</button><label class="s" style="display:inline-block"><button onclick="this.nextSibling.click()" class="s">📂 Importer un projet</button><input type="file" hidden accept=".json" onchange="impJ(this.files[0])"></label><button class="s" onclick="pdf()">📄 PDF</button><button class="s" onclick="recap()">🖼 Image récap</button><button class="s" onclick="snap()">📌 Sauvegarder</button><button class="s" onclick="rest()">↩ Restaurer</button><button onclick="addBoss()">+ Boss</button>${sec('Les 8 Champions d\'Arène',KEYS.slice(0,8))}${sec('Le Conseil 4',KEYS.slice(8,12))}${sec('Le Maître de la Ligue',['m1'])}${S.ex.length?sec('Boss supplémentaires',S.ex):''}`;
 else if(v=='champ')m.innerHTML='<h2>Champions d\'Arène</h2>'+sec('',KEYS.slice(0,8));
@@ -79,9 +93,9 @@ const cl=t=>t.cc||(t.spec?TY[t.spec][1]:'#666666');
 const isM=r=>r.mg||r.fmega||(r.form&&(P.find(p=>p.id==r.form)||{n:''}).n.includes('mega'));
 const R=(k,i,p,v)=>{tm(S.tr[k])[i][p]=v;save()};
 let pvT;const pv=k=>{clearTimeout(pvT);pvT=setTimeout(async()=>{const c=await draw(k),o=$('#pc');if(o){o.replaceWith(c);c.id='pc'}},150)};
-const mig=()=>{S.ex=S.ex||[];S.sp=S.sp||[];S.it=S.it||[];Object.keys(S.tr).forEach(k=>{const t=S.tr[k];if(!t.T){const d=mk(k);t.T=d.T;t.T[0].team=t.team||[];delete t.team;Object.assign(t,{a:0,tpl:d.tpl,cc:'',z:1,ox:0,oy:0,num:d.num,rw:''})}})};
+const mig=()=>{S.ex=S.ex||[];S.sp=S.sp||[];S.it=S.it||[];S.qtr=S.qtr||[];S.pbsPk=S.pbsPk||{};Object.keys(S.tr).forEach(k=>{const t=S.tr[k];if(!t.T){const d=mk(k);t.T=d.T;t.T[0].team=t.team||[];delete t.team;Object.assign(t,{a:0,tpl:d.tpl,cc:'',z:1,ox:0,oy:0,num:d.num,rw:''})}})};
 const snap=async()=>{(await db).transaction('k','readwrite').objectStore('k').put(JSON.parse(JSON.stringify(S)),'snap');alert('Sauvegarde manuelle effectuée.')};
-const rest=async()=>{(await db).transaction('k').objectStore('k').get('snap').onsuccess=e=>{if(!e.target.result)return alert('Aucune sauvegarde manuelle.');if(confirm('Restaurer la dernière sauvegarde manuelle ?')){S=e.target.result;mig();save();render('home')}}};
+const rest=async()=>{(await db).transaction('k','readwrite').objectStore('k').get('snap').onsuccess=e=>{if(!e.target.result)return alert('Aucune sauvegarde manuelle.');if(confirm('Restaurer la dernière sauvegarde manuelle ?')){S=e.target.result;mig();save();render('home')}}};
 const addBoss=()=>{const k='x'+Date.now();S.tr[k]=mk(k);S.tr[k].name='Nouveau boss';S.ex.push(k);save();edit(k)};
 const dup=k=>{const n='x'+Date.now();S.tr[n]=JSON.parse(JSON.stringify(S.tr[k]));S.tr[n].name+=' (copie)';S.ex.push(n);save();edit(n)};
 const del=k=>{if(confirm('Supprimer ce boss ?')){S.ex=S.ex.filter(x=>x!=k);delete S.tr[k];save();X()}};
@@ -309,6 +323,256 @@ function cmpShow(){const cnt={};CP.f.forEach((v,k)=>{const d=k.split('/').slice(
 $('#cr').innerHTML=`<h3>Résultat</h3><p>${CP.z.length} ZIP lu(s), <b>${CP.f.size} fichier(s)</b> au total.</p><ul>${Object.entries(cnt).map(([d,n])=>`<li>${esc(d)} : ${n}</li>`).join('')}</ul>${inc.length?`<h3>Pokémon incomplets</h3><ul>${inc.map(([n,m])=>`<li>${esc(n)} : il manque ${m.join(', ')}</li>`).join('')}</ul>`:''}${CP.w.length?`<h3>À vérifier</h3><ul>${CP.w.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${CP.f.size?'<button onclick="cmpDl()">⬇ Télécharger le ZIP fusionné</button>':''}`}
 async function cmpDl(){if(!CP.f.size)return alert('Rien à exporter.');try{const z=new JSZip();CP.f.forEach((v,k)=>z.file(k,v));dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),'sprites-compiles.zip')}catch(e){alert('Export impossible : '+e.message)}}
 function cmpPage(m){m.innerHTML=`<h2>Compilateur de ZIP</h2><p>Envoie tous tes ZIP de sprites (un par Pokémon). Ils sont fusionnés en un seul ZIP : un dossier par type d'image (face, dos, face_shiny, dos_shiny, icon, icon_shiny) avec toutes les images dedans. Rien n'est téléchargé avant ton clic.</p><div class="row" style="flex-wrap:wrap"><button onclick="this.nextSibling.click()">📂 Choisir les ZIP</button><input type="file" hidden multiple accept=".zip" onchange="cmpAdd(this.files)"><label>Structure <select id="cs2" onchange="cmpAdd()"><option value="g">Comme le générateur (face, dos…)</option><option value="e">Essentials (Graphics/Pokemon/Front…, à vérifier)</option></select></label><label>Doublons <select id="cm" onchange="cmpAdd()"><option value="n">Renommer le second (_2)</option><option value="r">Garder le dernier</option></select></label></div><p id="cn">${CP.fl.length?CP.fl.length+' ZIP sélectionné(s).':''}</p><div id="cr"></div>`;if(CP.fl.length)cmpAdd()}
+
+// =============================================================================
+// CRÉATEUR DE DRESSEUR PBS (POKÉMON ESSENTIALS v21.1)
+// =============================================================================
+const TG_NATURES=[['','Auto'],['HARDY','Hardi (Neutre)'],['LONELY','Solo (+Atq -Déf)'],['BRAVE','Brave (+Atq -Vit)'],['ADAMANT','Rigide (+Atq -AtqSp)'],['NAUGHTY','Mauvais (+Atq -DéfSp)'],['BOLD','Assuré (+Déf -Atq)'],['DOCILE','Docile (Neutre)'],['RELAXED','Relax (+Déf -Vit)'],['IMPISH','Malin (+Déf -AtqSp)'],['LAX','Lâche (+Déf -DéfSp)'],['TIMID','Timide (+Vit -Atq)'],['HASTY','Pressé (+Vit -Déf)'],['SERIOUS','Sérieux (Neutre)'],['JOLLY','Jovial (+Vit -AtqSp)'],['NAIVE','Naïf (+Vit -DéfSp)'],['MODEST','Modeste (+AtqSp -Atq)'],['MILD','Doux (+AtqSp -Déf)'],['QUIET','Discret (+AtqSp -Vit)'],['BASHFUL','Pudique (Neutre)'],['RASH','Foufou (+AtqSp -DéfSp)'],['CALM','Calme (+DéfSp -Atq)'],['GENTLE','Gentil (+DéfSp -Déf)'],['SASSY','Malpoli (+DéfSp -Vit)'],['CAREFUL','Prudent (+DéfSp -AtqSp)'],['QUIRKY','Bizarre (Neutre)']];
+const TG_BALLS=['','POKEBALL','GREATBALL','ULTRABALL','MASTERBALL','PREMIERBALL','LUXURYBALL','DUSKBALL','QUICKBALL','TIMERBALL','REPEATBALL','NETBALL','NESTBALL','DIVEBALL','HEALBALL','CHERISHBALL','FASTBALL','LEVELBALL','LUREBALL','HEAVYBALL','LOVEBALL','FRIENDBALL','MOONBALL','BEASTBALL'];
+const TG_CLASSES=['YOUNGSTER','LASS','CAMPER','PICNICKER','BUGCATCHER','HIKER','SWIMMER_M','SWIMMER_F','FISHERMAN','COOLTRAINER_M','COOLTRAINER_F','PSYCHIC_M','PSYCHIC_F','BLACKBELT','SCIENTIST','RIVAL1','LEADER_Brock','ELITEFOUR_Lorelei','CHAMPION','TEAMROCKET_M','TEAMROCKET_F'];
+const TG_STATS=['PV','Atq','Déf','Vit','AtqSp','DéfSp'];
+const TG_CACHE={};
+let TG_I=0,TG_MI=0,TG_ALLMV=false;
+
+const tgNewMon=(o={})=>({k:'p',id:25,sp:'PIKACHU',n:'pikachu',lv:15,nick:'',form:'',gn:'',sh:false,ssh:false,item:'',ab:'',abi:'',na:'',mvs:[],iv:['','','','','',''],ev:['','','','','',''],hap:'',ball:'',...o});
+const tgNewTr=()=>({id:'qt'+Date.now()+Math.random().toString(36).slice(2,5),cls:'YOUNGSTER',name:'Joey',ver:'',items:'',lose:'Bien joué !',team:[tgNewMon()]});
+const tgCur=()=>{if(!S.qtr.length)S.qtr.push(tgNewTr());TG_I=Math.max(0,Math.min(TG_I,S.qtr.length-1));return S.qtr[TG_I]};
+const tgSpId=(m)=>{if(m.k=='f'){const f=S.fk.find(x=>x.id==m.id);return f?ID(String(f.iid||'').replace(/_\d+$/,'')||f.name):ID(m.sp)}if(m.n=='nidoran f')return'NIDORANfE';if(m.n=='nidoran m')return'NIDORANmA';return ID(m.sp||m.n)};
+const tgMonImg=(m)=>{if(m.k=='f'){const f=S.fk.find(x=>x.id==m.id);return f?(m.sh&&f.simg?f.simg:f.img):''}return m.id?SP(m.id,m.sh):''};
+
+async function tgFetch(m){
+  const sp=tgSpId(m);
+  if(S.pbsPk&&S.pbsPk[sp])return S.pbsPk[sp];
+  if(m.k!='p'||!m.id)return{lv:[],other:[],ab:[]};
+  if(TG_CACHE[m.id])return TG_CACHE[m.id];
+  try{
+    const d=await(await fetch('https://pokeapi.co/api/v2/pokemon/'+m.id)).json();
+    const lvMap=new Map(),othSet=new Map();
+    (d.moves||[]).forEach(x=>{
+      const id=ID(x.move.name),nm=x.move.name.replace(/-/g,' ');
+      let bestLv=null;
+      (x.version_group_details||[]).forEach(v=>{
+        if(v.move_learn_method.name=='level-up'){
+          if(bestLv===null||v.level_learned_at<bestLv)bestLv=v.level_learned_at;
+        }
+      });
+      if(bestLv!==null)lvMap.set(id,{id,nm,lv:bestLv});
+      else othSet.set(id,{id,nm});
+    });
+    const lv=[...lvMap.values()].sort((a,b)=>a.lv-b.lv||a.id.localeCompare(b.id));
+    const other=[...othSet.values()].sort((a,b)=>a.id.localeCompare(b.id));
+    const ab=(d.abilities||[]).map(a=>({id:ID(a.ability.name),nm:a.ability.name.replace(/-/g,' '),h:a.is_hidden}));
+    TG_CACHE[m.id]={lv,other,ab};
+    return TG_CACHE[m.id];
+  }catch(e){return{lv:[],other:[],ab:[]}}
+}
+
+function tgCodeOne(t){
+  const cl=CID(t.cls)||'TRAINER',nm=String(t.name||'Dresseur').replace(/,/g,' '),ver=+t.ver||0;
+  let o=`[${cl},${nm}${ver?','+ver:''}]\n`;
+  const it=L2(t.items).join(',');if(it)o+=`Items = ${it}\n`;
+  if(t.lose)o+=`LoseText = ${String(t.lose).replace(/\s*\n\s*/g,' ')}\n`;
+  (t.team||[]).forEach(m=>{
+    const sp=tgSpId(m)||'PIKACHU',lv=Math.max(1,Math.min(100,+m.lv||5));
+    o+=`Pokemon = ${sp},${lv}\n`;
+    const P2=(a,b)=>{if(b!==''&&b!==null&&b!==undefined)o+=`    ${a} = ${b}\n`};
+    if(m.nick&&m.nick.trim())P2('Name',m.nick.trim().slice(0,10));
+    if(m.form!==''&&+m.form>0)P2('Form',+m.form);
+    if(m.gn)P2('Gender',m.gn);
+    if(m.ssh)P2('SuperShiny','yes');else if(m.sh)P2('Shiny','yes');
+    const mv=(m.mvs||[]).map(x=>ID(x)).filter(Boolean).slice(0,4);
+    if(mv.length)P2('Moves',mv.join(','));
+    if(m.ab)P2('Ability',ID(m.ab));
+    else if(m.abi!==''&&m.abi!==undefined)P2('AbilityIndex',+m.abi);
+    if(m.item)P2('Item',ID(m.item));
+    if(m.na)P2('Nature',ID(m.na));
+    const ivs=(m.iv||[]).map(x=>x===''?'':Math.max(0,Math.min(31,+x)));
+    if(ivs.some(x=>x!==''))P2('IV',ivs.map(x=>x===''?0:x).join(','));
+    const evs=(m.ev||[]).map(x=>x===''?'':Math.max(0,Math.min(252,+x)));
+    if(evs.some(x=>x!==''))P2('EV',evs.map(x=>x===''?0:x).join(','));
+    if(m.hap!==''&&m.hap!==undefined)P2('Happiness',Math.max(0,Math.min(255,+m.hap)));
+    if(m.ball)P2('Ball',ID(m.ball));
+  });
+  return o+'#-------------------------------\n';
+}
+const tgCodeAll=()=>'# Généré par Pokémon League Creator (Essentials v21.1)\n#-------------------------------\n'+S.qtr.map(tgCodeOne).join('');
+const tgUpdOut=()=>{const a=$('#tg_out');if(a)a.value=tgCodeOne(tgCur());save()};
+
+async function tgImpPbs(f){
+  if(!f)return;
+  try{
+    const txt=await f.text(),lines=txt.split(/\r?\n/);
+    let curId=null,n=0;S.pbsPk=S.pbsPk||{};
+    for(const raw of lines){
+      const l=raw.trim();
+      if(!l||l.startsWith('#'))continue;
+      const hm=l.match(/^\[([A-Za-z0-9_]+)\]$/);
+      if(hm){curId=hm[1].toUpperCase();S.pbsPk[curId]={lv:[],other:[],ab:[]};n++;continue}
+      if(!curId)continue;
+      if(/^Moves\s*=/i.test(l)){
+        const parts=l.split('=')[1].split(',').map(x=>x.trim()).filter(Boolean);
+        for(let i=0;i+1<parts.length;i+=2)S.pbsPk[curId].lv.push({lv:+parts[i]||0,id:ID(parts[i+1]),nm:parts[i+1]});
+      }else if(/^(TutorMoves|EggMoves)\s*=/i.test(l)){
+        l.split('=')[1].split(',').map(x=>x.trim()).filter(Boolean).forEach(mv=>S.pbsPk[curId].other.push({id:ID(mv),nm:mv}));
+      }else if(/^(Abilities|HiddenAbilities)\s*=/i.test(l)){
+        const hid=/^Hidden/i.test(l);
+        l.split('=')[1].split(',').map(x=>x.trim()).filter(Boolean).forEach(ab=>S.pbsPk[curId].ab.push({id:ID(ab),nm:ab,h:hid}));
+      }
+    }
+    save();alert(n+' espèce(s) importée(s) depuis pokemon.txt ! Leurs attaques par niveau sont maintenant disponibles.');tgen($('#main'));
+  }catch(e){alert('Lecture impossible : '+e.message)}
+}
+
+function tgPickMon(idx){
+  M(`<h2>Choisir un Pokémon (Officiel ou Fakémon)</h2>
+  <div class="row" style="flex-wrap:wrap"><input id="tg_csp" placeholder="Ou tape un ID interne custom (ex. MONFAKEMON)…" style="flex:1"><button onclick="tgSetCustom(${idx})">Utiliser cet ID</button></div>
+  <div id="tg_l"></div><button class="s" onclick="X()">Annuler</button>`);
+  lst($('#tg_l'),r=>{
+    const t=tgCur(),m=t.team[idx];
+    if(r.k=='f'){const f=S.fk.find(x=>x.id==r.id);Object.assign(m,{k:'f',id:r.id,sp:ID(f?f.iid||f.name:'FAKEMON'),n:f?f.name:'?',mvs:[],ab:''})}
+    else{Object.assign(m,{k:'p',id:r.id,sp:ID(r.n),n:r.n,mvs:[],ab:''})}
+    save();X();
+  },false);
+}
+function tgSetCustom(idx){
+  const v=ID($('#tg_csp').value);if(!v)return alert('Entre un ID interne.');
+  const t=tgCur(),m=t.team[idx];Object.assign(m,{k:'c',id:0,sp:v,n:v.toLowerCase(),mvs:[],ab:''});save();X();
+}
+function tgTogMv(mi,mvId){
+  const m=tgCur().team[mi];m.mvs=m.mvs||[];
+  const p=m.mvs.indexOf(mvId);
+  if(p>=0)m.mvs.splice(p,1);
+  else{if(m.mvs.length>=4)return alert('4 attaques maximum ! Clique sur une attaque déjà sélectionnée pour la retirer.');m.mvs.push(mvId)}
+  save();tgDrawMon();tgUpdOut();
+}
+async function tgAutoMv(mi){
+  const m=tgCur().team[mi],lv=+m.lv||5,d=await tgFetch(m);
+  const avail=d.lv.filter(x=>x.lv<=lv);
+  if(!avail.length)return alert('Aucune attaque par niveau trouvée pour ce Pokémon (importe PBS/pokemon.txt pour tes Fakémon).');
+  m.mvs=avail.slice(-4).map(x=>x.id);
+  save();tgDrawMon();tgUpdOut();
+}
+function tgAddManualMv(mi){
+  const inp=$('#tg_mmv'),v=ID(inp.value);if(!v)return;
+  const m=tgCur().team[mi];m.mvs=m.mvs||[];
+  if(!m.mvs.includes(v)){if(m.mvs.length>=4)return alert('4 attaques maximum.');m.mvs.push(v)}
+  inp.value='';save();tgDrawMon();tgUpdOut();
+}
+function tgSetIV(mi,val){const m=tgCur().team[mi];m.iv=val===''?['','','','','','']:[val,val,val,val,val,val];save();tgDrawMon();tgUpdOut()}
+function tgSetEV(mi,arr){const m=tgCur().team[mi];m.ev=[...arr];save();tgDrawMon();tgUpdOut()}
+
+async function tgDrawMon(){
+  const box=$('#tg_mon_ed'),t=tgCur();if(!box)return;
+  if(!t.team.length){box.innerHTML='<p>Aucun Pokémon dans cette équipe. Clique sur « + Ajouter un Pokémon ».</p>';return}
+  TG_MI=Math.max(0,Math.min(TG_MI,t.team.length-1));
+  const mi=TG_MI,m=t.team[mi],sp=tgSpId(m),lv=+m.lv||5,imUrl=tgMonImg(m);
+  const evTot=(m.ev||[]).reduce((a,b)=>a+(+b||0),0);
+  box.innerHTML=`<div class="row" style="flex-wrap:wrap;margin-bottom:10px">
+    ${imUrl?`<img src="${imUrl}" class="px" style="width:64px;height:64px;object-fit:contain">`:''}
+    <div style="flex:1"><b style="font-size:16px">${esc(sp)}</b> <small style="color:#9fb4e0">(Niv. ${lv}${m.nick?' · « '+esc(m.nick)+' »':' · nom de base anglais'})</small></div>
+    <button onclick="tgPickMon(${mi})">🔄 Changer de Pokémon</button>
+    <button class="s" onclick="tgCur().team.splice(${mi},1);TG_MI=Math.max(0,${mi}-1);save();tgen($('#main'))">🗑 Retirer</button>
+  </div>
+  <div class="tgen-grid">
+    <label>ID interne (Anglais / Fakémon)<input value="${esc(sp)}" oninput="tgCur().team[${mi}].sp=ID(this.value);tgUpdOut()"></label>
+    <label>Niveau (1-100)<input type="number" min="1" max="100" value="${lv}" oninput="tgCur().team[${mi}].lv=Math.max(1,Math.min(100,+this.value||1));tgUpdOut();tgDrawMoves(${mi})"></label>
+    <label>Surnom (vide = nom anglais)<input maxlength="10" placeholder="Laisser vide = auto" value="${esc(m.nick||'')}" oninput="tgCur().team[${mi}].nick=this.value;tgUpdOut()"></label>
+    <label>Forme (n° Essentials)<input type="number" min="0" placeholder="0 (défaut)" value="${esc(m.form)}" oninput="tgCur().team[${mi}].form=this.value;tgUpdOut()"></label>
+    <label>Genre<select onchange="tgCur().team[${mi}].gn=this.value;tgUpdOut()">${op([['','Auto'],['male','Mâle'],['female','Femelle']],m.gn||'')}</select></label>
+    <label>Nature<select onchange="tgCur().team[${mi}].na=this.value;tgUpdOut()">${op(TG_NATURES,m.na||'')}</select></label>
+    <label>Objet tenu<input list="tg_il" placeholder="Ex. LEFTOVERS" value="${esc(m.item||'')}" oninput="tgCur().team[${mi}].item=ID(this.value);tgUpdOut()"></label>
+    <label>Poké Ball<select onchange="tgCur().team[${mi}].ball=this.value;tgUpdOut()">${TG_BALLS.map(b=>`<option value="${b}" ${m.ball==b?'selected':''}>${b||'Auto (Poké Ball)'}</option>`).join('')}</select></label>
+    <label>Talent (ID interne)<input id="tg_ab_in" list="tg_abl" placeholder="Vide = défaut" value="${esc(m.ab||'')}" oninput="tgCur().team[${mi}].ab=ID(this.value);tgUpdOut()"><datalist id="tg_abl"></datalist></label>
+    <label>Index Talent (0, 1, 2=Caché)<select onchange="tgCur().team[${mi}].abi=this.value;tgUpdOut()">${op([['','Auto'],['0','0 (Talent 1)'],['1','1 (Talent 2)'],['2','2 (Talent Caché)']],m.abi)}</select></label>
+    <label>Bonheur (0-255)<input type="number" min="0" max="255" placeholder="70 (défaut)" value="${esc(m.hap)}" oninput="tgCur().team[${mi}].hap=this.value;tgUpdOut()"></label>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:4px">
+      <label style="flex-direction:row;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" ${m.sh?'checked':''} onchange="tgCur().team[${mi}].sh=this.checked;tgUpdOut();tgDrawMon()"> ✨ Shiny</label>
+      <label style="flex-direction:row;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" ${m.ssh?'checked':''} onchange="tgCur().team[${mi}].ssh=this.checked;tgUpdOut()"> 🌟 Super Shiny</label>
+    </div>
+  </div>
+  <datalist id="tg_il">${[...S.it.map(i=>ID(i.iid)),...IT.map(i=>ID(i))].filter((v,i,a)=>v&&a.indexOf(v)==i).map(n=>`<option value="${n}">`).join('')}</datalist>
+
+  <h3>Attaques (${(m.mvs||[]).length}/4) — apprises au niveau ${lv}</h3>
+  <div class="row" style="flex-wrap:wrap">
+    <button onclick="tgAutoMv(${mi})">✨ Auto (4 dernières du niv. ${lv})</button>
+    <button class="s" onclick="tgCur().team[${mi}].mvs=[];save();tgDrawMon();tgUpdOut()">Vider</button>
+    <label style="display:flex;align-items:center;gap:4px;font-size:12px"><input type="checkbox" ${TG_ALLMV?'checked':''} onchange="TG_ALLMV=this.checked;tgDrawMoves(${mi})"> Afficher aussi CT / Œuf</label>
+  </div>
+  <div id="tg_sel_mvs" class="row" style="flex-wrap:wrap;margin-top:6px">${(m.mvs||[]).map(mv=>`<button class="mv-pill sel" onclick="tgTogMv(${mi},'${mv}')">${esc(mv)} ✕</button>`).join('')||'<small style="color:#9fb4e0">Aucune attaque choisie (= Essentials prendra automatiquement les 4 dernières attaques du niveau).</small>'}</div>
+  <div id="tg_mv_box" class="mv-list"><small>⏳ Chargement des attaques…</small></div>
+  <div class="row" style="margin-top:6px"><input id="tg_mmv" placeholder="Ajouter une attaque custom / autre (ex. FLAMETHROWER)…" style="flex:1" onkeydown="if(event.key=='Enter')tgAddManualMv(${mi})"><button class="s" onclick="tgAddManualMv(${mi})">+ Ajouter</button></div>
+
+  <h3>IVs (0-31, ordre PBS : PV, Atq, Déf, Vit, AtqSp, DéfSp)</h3>
+  <div class="row" style="flex-wrap:wrap"><button class="s" onclick="tgSetIV(${mi},31)">Tout 31</button><button class="s" onclick="tgSetIV(${mi},15)">Tout 15</button><button class="s" onclick="tgSetIV(${mi},'')">Auto (vide)</button></div>
+  <div class="tgen-stats">${TG_STATS.map((st,si)=>`<label>${st}<input type="number" min="0" max="31" placeholder="auto" value="${esc((m.iv||[])[si]??'')}" oninput="tgCur().team[${mi}].iv[${si}]=this.value;tgUpdOut()"></label>`).join('')}</div>
+
+  <h3>EVs (0-252, total : <span id="tg_evt" style="color:${evTot>510?'#f87171':'#67e8f9'}">${evTot}</span>/510)</h3>
+  <div class="row" style="flex-wrap:wrap"><button class="s" onclick="tgSetEV(${mi},[0,252,0,252,0,4])">252 Atq / 252 Vit</button><button class="s" onclick="tgSetEV(${mi},[0,0,0,252,252,4])">252 AtqSp / 252 Vit</button><button class="s" onclick="tgSetEV(${mi},[252,0,252,0,0,4])">252 PV / 252 Déf</button><button class="s" onclick="tgSetEV(${mi},['','','','','',''])">Vider</button></div>
+  <div class="tgen-stats">${TG_STATS.map((st,si)=>`<label>${st}<input type="number" min="0" max="252" placeholder="0" value="${esc((m.ev||[])[si]??'')}" oninput="tgCur().team[${mi}].ev[${si}]=this.value;tgUpdOut();const tot=tgCur().team[${mi}].ev.reduce((a,b)=>a+(+b||0),0);const el=$('#tg_evt');if(el){el.textContent=tot;el.style.color=tot>510?'#f87171':'#67e8f9'}"></label>`).join('')}</div>`;
+  tgDrawMoves(mi);
+}
+
+async function tgDrawMoves(mi){
+  const box=$('#tg_mv_box'),t=tgCur(),m=t.team[mi];if(!box||!m)return;
+  const lv=+m.lv||5,d=await tgFetch(m);
+  const abl=$('#tg_abl');
+  if(abl)abl.innerHTML=(d.ab||[]).map(a=>`<option value="${a.id}">${a.id}${a.h?' (Caché)':''}</option>`).join('');
+  const avail=(d.lv||[]).filter(x=>x.lv<=lv);
+  let html=avail.map(x=>{const on=(m.mvs||[]).includes(x.id);return`<button class="mv-pill ${on?'sel':''}" onclick="tgTogMv(${mi},'${x.id}')">${esc(x.id)} <small style="opacity:.75">(N.${x.lv})</small></button>`}).join('');
+  if(TG_ALLMV&&(d.other||[]).length){
+    html+='<div style="width:100%;font-size:11px;color:#67e8f9;margin:4px 0">Autres attaques (CT / Œuf / Maître) :</div>'+
+      d.other.map(x=>{const on=(m.mvs||[]).includes(x.id);return`<button class="mv-pill ${on?'sel':''}" onclick="tgTogMv(${mi},'${x.id}')">${esc(x.id)}</button>`}).join('');
+  }
+  box.innerHTML=html||'<small style="color:#9fb4e0">Aucune attaque par niveau trouvée. Utilise le champ ci-dessous ou importe ton PBS/pokemon.txt pour les Fakémon.</small>';
+}
+
+function tgen(m){
+  const t=tgCur(),pbsCount=Object.keys(S.pbsPk||{}).length;
+  m.innerHTML=`<h2>Créateur de dresseur PBS (Essentials v21.1)</h2>
+  <div class="row" style="flex-wrap:wrap;margin-bottom:10px">
+    <select onchange="TG_I=+this.value;TG_MI=0;tgen($('#main'))">${S.qtr.map((x,i)=>`<option value="${i}" ${i==TG_I?'selected':''}>[${esc(x.cls||'TRAINER')}] ${esc(x.name||'Sans nom')}${x.ver?' (v'+x.ver+')':''} — ${x.team.length} Pkmn</option>`).join('')}</select>
+    <button onclick="S.qtr.push(tgNewTr());TG_I=S.qtr.length-1;TG_MI=0;save();tgen($('#main'))">+ Nouveau dresseur</button>
+    <button class="s" onclick="const c=JSON.parse(JSON.stringify(tgCur()));c.id='qt'+Date.now();c.name+=' 2';S.qtr.push(c);TG_I=S.qtr.length-1;save();tgen($('#main'))">Dupliquer</button>
+    ${S.qtr.length>1?`<button class="s" onclick="if(confirm('Supprimer ce dresseur ?')){S.qtr.splice(TG_I,1);TG_I=0;TG_MI=0;save();tgen($('#main'))}">🗑 Supprimer</button>`:''}
+    <button class="s" onclick="this.nextSibling.click()">📂 Importer PBS/pokemon.txt${pbsCount?' ('+pbsCount+' chargés)':''}</button><input type="file" hidden accept=".txt" onchange="tgImpPbs(this.files[0])">
+  </div>
+  <div class="tgen-wrap">
+    <div>
+      <div class="tgen-box">
+        <h3 style="margin-top:0">1. Infos du dresseur</h3>
+        <div class="tgen-grid">
+          <label>Classe (TrainerType)<input list="tg_cl" value="${esc(t.cls)}" oninput="tgCur().cls=CID(this.value);tgUpdOut()"></label>
+          <label>Nom du dresseur<input value="${esc(t.name)}" oninput="tgCur().name=this.value;tgUpdOut()"></label>
+          <label>Version (facultatif)<input type="number" min="0" placeholder="Vide = 0" value="${esc(t.ver)}" oninput="tgCur().ver=this.value;tgUpdOut()"></label>
+          <label>Objets du dresseur<input placeholder="Ex. POTION,FULLRESTORE" value="${esc(t.items)}" oninput="tgCur().items=this.value;tgUpdOut()"></label>
+        </div>
+        <label style="display:block;margin-top:8px;font-size:12px;color:#9fb4e0">Texte de défaite (LoseText)<input style="width:100%;margin-top:3px" value="${esc(t.lose)}" oninput="tgCur().lose=this.value;tgUpdOut()"></label>
+        <datalist id="tg_cl">${TG_CLASSES.map(c=>`<option value="${c}">`).join('')}</datalist>
+      </div>
+      <div class="tgen-box">
+        <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+          <h3 style="margin:0;border:0">2. Équipe (${t.team.length}/6)</h3>
+          ${t.team.length<6?`<button onclick="tgCur().team.push(tgNewMon());TG_MI=tgCur().team.length-1;save();tgen($('#main'))">+ Ajouter un Pokémon</button>`:''}
+        </div>
+        <div class="row" style="flex-wrap:wrap;margin:8px 0">
+          ${t.team.map((pk,i)=>{const u=tgMonImg(pk);return`<button class="${i==TG_MI?'':'s'}" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px" onclick="TG_MI=${i};tgen($('#main'))">${u?`<img src="${u}" style="width:24px;height:24px;object-fit:contain">`:''}${esc(tgSpId(pk))} N.${pk.lv||5}${pk.sh?' ✨':''}</button>`}).join('')}
+        </div>
+        <div id="tg_mon_ed"></div>
+      </div>
+    </div>
+    <div class="tgen-box" style="position:sticky;top:14px">
+      <h3 style="margin-top:0">Code PBS/trainers.txt</h3>
+      <div class="row" style="flex-wrap:wrap;margin-bottom:8px">
+        <button onclick="navigator.clipboard.writeText($('#tg_out').value).then(()=>alert('Dresseur copié !'))">📋 Copier ce dresseur</button>
+        <button class="s" onclick="navigator.clipboard.writeText(tgCodeAll()).then(()=>alert('Tous les dresseurs copiés !'))">📋 Copier tous (${S.qtr.length})</button>
+        <button class="s" onclick="dl(new Blob([tgCodeAll()]),'trainers.txt')">⬇ trainers.txt</button>
+      </div>
+      <textarea id="tg_out" readonly style="width:100%;height:460px;font-family:monospace;font-size:12px">${esc(tgCodeOne(t))}</textarea>
+    </div>
+  </div>`;
+  tgDrawMon();
+}
+
 (async()=>{S=await load()||initS();mig();render('home');
 try{const l=localStorage.pl;P=l?JSON.parse(l):(await(await fetch('https://pokeapi.co/api/v2/pokemon?limit=2000')).json()).results.map(p=>({id:+p.url.split('/').at(-2),n:p.name.replace(/-/g,' ')}));localStorage.pl=JSON.stringify(P);render(cur)}catch(e){alert('Impossible de charger la liste des Pokémon (connexion internet requise la première fois).')}try{IT=localStorage.il?JSON.parse(localStorage.il):(await(await fetch('https://pokeapi.co/api/v2/item?limit=2500')).json()).results.map(i=>i.name);localStorage.il=JSON.stringify(IT)}catch(e){}if(!S.pk){try{const r=await fetch('fakemon-pack.zip');if(r.ok){const n=await fkPack(await r.blob());S.pk=1;save();if(n&&cur=='fk')render('fk')}}catch(e){}}})();
 </script></body></html>
